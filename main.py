@@ -33,3 +33,52 @@ edges_gdf["lw"] = edges_gdf.apply(compute_linewidth, axis=1)
 fig, ax = plt.subplots(figsize=(12, 12), facecolor="black")
 ax.set_facecolor("black")
 yellow = "#FFEA00"
+
+# Собираем сегменты и добавляем LineCollection для каждой группы толщин
+for lw_group, subset in edges_gdf.groupby(np.round(edges_gdf["lw"], 3)):
+    if subset.empty:
+        continue
+    # Получаем список координатных массивов (каждая geometry может быть LineString или MultiLineString)
+    segments = []
+    for geom in subset.geometry:
+        if geom is None:
+            continue
+        # MultiLineString -> итерируемся по частям
+        try:
+            geoms = geom.geoms
+        except Exception:
+            geoms = [geom]
+        for part in geoms:
+            coords = np.asarray(part.coords)
+            if len(coords) >= 2:
+                segments.append(coords)
+
+    if not segments:
+        continue
+
+    # подложка (мягкое свечение)
+    lc_back = LineCollection(segments,
+                             linewidths=lw_group * 3,
+                             colors=yellow,
+                             alpha=0.06,
+                             linestyles='solid',
+                             capstyle='round',
+                             joinstyle='round')
+    ax.add_collection(lc_back)
+
+    # основная линия
+    lc_main = LineCollection(segments,
+                             linewidths=lw_group * 1.0,
+                             colors=yellow,
+                             alpha=1.0,
+                             linestyles='solid',
+                             capstyle='round',
+                             joinstyle='round')
+    ax.add_collection(lc_main)
+
+ax.autoscale()
+ax.set_axis_off()
+plt.tight_layout(pad=0)
+plt.savefig("tashkent_yellow_roads_minimal_linecollection.png", dpi=300, facecolor=fig.get_facecolor(),
+            bbox_inches="tight", pad_inches=0)
+plt.show()
