@@ -34,16 +34,16 @@ fig, ax = plt.subplots(figsize=(12, 12), facecolor="black")
 ax.set_facecolor("black")
 yellow = "#FFEA00"
 
-# Собираем сегменты и добавляем LineCollection для каждой группы толщин
+#  Assembling the segments and adding LineCollection for every group of thickness
 for lw_group, subset in edges_gdf.groupby(np.round(edges_gdf["lw"], 3)):
     if subset.empty:
         continue
-    # Получаем список координатных массивов (каждая geometry может быть LineString или MultiLineString)
+    # Getting the list of coordinate arrays (every geometry can be LineString or MultiLineString)
     segments = []
     for geom in subset.geometry:
         if geom is None:
             continue
-        # MultiLineString -> итерируемся по частям
+        # MultiLineString -> iterating by parts
         try:
             geoms = geom.geoms
         except Exception:
@@ -56,7 +56,7 @@ for lw_group, subset in edges_gdf.groupby(np.round(edges_gdf["lw"], 3)):
     if not segments:
         continue
 
-    # подложка (мягкое свечение)
+    # soft light
     lc_back = LineCollection(segments,
                              linewidths=lw_group * 3,
                              colors=yellow,
@@ -66,7 +66,7 @@ for lw_group, subset in edges_gdf.groupby(np.round(edges_gdf["lw"], 3)):
                              joinstyle='round')
     ax.add_collection(lc_back)
 
-    # основная линия
+    # the main line
     lc_main = LineCollection(segments,
                              linewidths=lw_group * 1.0,
                              colors=yellow,
